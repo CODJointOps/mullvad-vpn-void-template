@@ -20,13 +20,13 @@ jobs:
           VERSION=$(echo "$RELEASES" | jq -r '[.[] | select(.draft == false and .prerelease == false) | select(.tag_name | test("^\\d{4}\\.\\d+$"))] | sort_by((.tag_name | sub("^[^0-9]*";"") | split("-") | .[0] | [scan("[0-9]+")] | map(tonumber)), (.tag_name | sub("^[^0-9]*";"") | split("-") | .[1:] | join(".") | [scan("[0-9]+")] | map(tonumber)), .published_at) | last | .tag_name')
           if [[ -z "$VERSION" ]]; then
             echo "No stable release found"
-            exit 0
+            exit 1
           fi
-          DEB_URL_AMD64=$(echo "$RELEASES" | jq -r "[.[] | select(.tag_name == \"$VERSION\")] | .[0].assets[] | select(.name | test(\"_amd64\\\\.deb$\")) | .browser_download_url")
-          DEB_URL_ARM64=$(echo "$RELEASES" | jq -r "[.[] | select(.tag_name == \"$VERSION\")] | .[0].assets[] | select(.name | test(\"_arm64\\\\.deb$\")) | .browser_download_url")
+          DEB_URL_AMD64=$(echo "$RELEASES" | jq -r "[.[] | select(.tag_name == \"$VERSION\")] | .[0].assets[] | select(.name == \"MullvadVPN-${VERSION}_amd64.deb\") | .browser_download_url")
+          DEB_URL_ARM64=$(echo "$RELEASES" | jq -r "[.[] | select(.tag_name == \"$VERSION\")] | .[0].assets[] | select(.name == \"MullvadVPN-${VERSION}_arm64.deb\") | .browser_download_url")
           if [[ -z "$DEB_URL_AMD64" || -z "$DEB_URL_ARM64" ]]; then
             echo "Missing required Linux .deb assets for $VERSION"
-            exit 0
+            exit 1
           fi
           echo "version=$VERSION" >> $GITHUB_OUTPUT
           echo "deb_url_amd64=$DEB_URL_AMD64" >> $GITHUB_OUTPUT
